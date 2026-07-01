@@ -18,4 +18,5 @@ public class ChargeSession
     public string InstallationId { get; set; } = string.Empty;
     public string InstallationName { get; set; } = string.Empty;
     public string TokenName { get; set; } = string.Empty;
+    public string TagId { get; set; } = string.Empty;
 }

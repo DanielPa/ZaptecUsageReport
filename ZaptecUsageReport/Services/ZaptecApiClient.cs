@@ -173,5 +173,6 @@ public class ZaptecApiClient
         UserEmail = s.AuthorizedUser?.Email ?? string.Empty,
         TokenName = s.TokenName ?? string.Empty,
         SignedSession = s.SessionSignature ?? string.Empty,
+        TagId = s.ExternalId ?? string.Empty,
     };
 }

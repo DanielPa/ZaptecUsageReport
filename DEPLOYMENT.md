@@ -5,8 +5,8 @@ This guide explains how to deploy the Zaptec Usage Report service as an automate
 ## Overview
 
 The service will:
-- Run automatically on the 1st of each month at 8:00 AM
-- Generate a detailed Excel report for the previous month
+- Run automatically on the last day of each month at 8:00 AM
+- Generate a detailed Excel report for the current month (1st through the last day)
 - Send the report via email to configured recipients
 - Use systemd timers for reliable scheduling
 
@@ -323,10 +323,10 @@ chmod 644 /opt/zaptec-report/template.xlsx
 
 ### No Data / Empty Report
 
-- Check date range (service generates report for previous month)
+- Check date range (service generates report for the current month)
 - Verify Installation ID is correct
 - Check Zaptec API credentials
-- Ensure there were charge sessions in the previous month
+- Ensure there were charge sessions in the current month
 
 ### Timer Not Running
 

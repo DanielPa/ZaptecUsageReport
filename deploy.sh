@@ -146,7 +146,7 @@ echo -e "  6. Check timer status: systemctl status ${TIMER_NAME}"
 echo -e "  7. List next scheduled runs: systemctl list-timers ${TIMER_NAME}"
 
 echo -e "\n${YELLOW}Important:${NC}"
-echo -e "  - The report will run automatically on the 1st of each month at 08:00 AM"
+echo -e "  - The report will run automatically on the last day of each month at 08:00 AM"
 echo -e "  - Make sure your template.xlsx file is in $INSTALL_DIR"
 echo -e "  - Make sure SMTP settings are correctly configured"
 echo -e "  - Check firewall rules for SMTP port (usually 587 or 465)"

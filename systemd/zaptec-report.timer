@@ -1,12 +1,13 @@
 [Unit]
 Description=Monthly Zaptec Usage Report Timer
-Requires=zaptec-report.service
+# Do NOT add Requires=zaptec-report.service here: it would run the report
+# (and send the mail) every time the timer itself is started or restarted.
+# The timer activates the matching .service by name on its own.
 
 [Timer]
-# Run on the 1st of every month at 8:00 AM
-OnCalendar=monthly
-# More specific: Run on the 1st day of each month at 08:00
-OnCalendar=*-*-01 08:00:00
+# Run on the last day of every month at 08:00 (~01 counts back from the month's end)
+# Note: multiple OnCalendar lines accumulate, so keep exactly one here
+OnCalendar=*-*~01 08:00:00
 
 # If the system was offline when the timer was supposed to run, run it at the next opportunity
 Persistent=true

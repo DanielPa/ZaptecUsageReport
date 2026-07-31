@@ -97,8 +97,12 @@ The script will:
 - Install .NET 10.0 ASP.NET Core Runtime (`aspnetcore-runtime-10.0`)
 - Create application user and directories
 - Build and publish the application
-- Install systemd service and timer
+- Install systemd service and timer (mode `600` — they hold credentials)
 - Configure permissions
+
+The script is safe to re-run against an existing installation: it preserves
+`appsettings.json`, `template.xlsx` and the credentials in the systemd unit. See
+[Update the Application](#update-the-application) for details.
 
 > **Note:** The project now uses `Microsoft.NET.Sdk.Web`, which requires `aspnetcore-runtime-10.0` on the server instead of the base `dotnet-runtime-10.0`. The ASP.NET Core runtime is a superset and includes everything needed.
 
@@ -254,24 +258,73 @@ systemctl disable zaptec-report.timer
 
 ### Update the Application
 
+**Build locally, then re-run `deploy.sh` in the container.** The container only
+needs the ASP.NET Core *runtime*; it typically has no .NET 10 SDK (an SDK 9.x is
+not enough — the project targets `net10.0`), so the publish step has to happen on
+your workstation.
+
 ```bash
-# 1. Pull latest changes (if using git)
-cd /tmp/ZaptecUsageReport
+# 1. On your workstation: pull and build
+cd /path/to/ZaptecUsageReport
 git pull
+./build-for-deployment.sh
 
-# 2. Stop the timer
+# 2. Copy the project (including the fresh 'publish' folder) to the container
+scp -r . root@<container-ip>:/tmp/ZaptecUsageReport
+
+# 3. In the container: re-run the deployment script
+ssh root@<container-ip>
+cd /tmp/ZaptecUsageReport
+./deploy.sh
+```
+
+`deploy.sh` detects the existing installation and runs in update mode:
+
+- It stops `zaptec-report.timer` and `zaptec-report.service` before replacing
+  files, and starts the timer again at the end.
+- If `zaptec-report-web.service` is running it is stopped too, and restarted
+  afterwards. The web UI runs the same executable out of `/opt/zaptec-report`,
+  and Linux refuses to overwrite a running binary (`ETXTBSY`, "Text file busy"),
+  so the deployment would otherwise abort partway through.
+- `/opt/zaptec-report/appsettings.json` and `/opt/zaptec-report/template.xlsx`
+  are **preserved**. The publish output contains a sample `appsettings.json` and
+  a sample `template.xlsx` (the latter is `CopyToOutputDirectory=Always`, so it
+  is always in the output) — the script stashes the real files, lets the publish
+  land, and puts the real ones back. They are only installed from the repo when
+  the server does not have them yet.
+- `/etc/systemd/system/zaptec-report.service` is **not** blindly overwritten. The
+  existing unit is backed up, its active `Environment=` lines (your Zaptec and
+  Posteo credentials) are read out, and the new unit is written with those lines
+  re-injected under `[Service]`. If the merge cannot be done safely, the existing
+  unit is left untouched and the script says so.
+- Timestamped copies of everything it touched are written to
+  `/var/backups/zaptec-report/<date>-<time>/` (mode 700, root only).
+
+Verify afterwards:
+
+```bash
+systemctl show zaptec-report.service | grep Environment
+systemctl list-timers zaptec-report.timer
+```
+
+> **Warning:** Do **not** run `dotnet publish -o /opt/zaptec-report` directly
+> against the live installation. It overwrites `appsettings.json` (real
+> InstallationId, recipients, `Pricing:CostPerKwh`, `ReportInfo`) and
+> `template.xlsx` with the repo's samples. Likewise, do not `cp` a unit file from
+> `systemd/` over an installed one — that destroys the credentials stored in it.
+> Let `deploy.sh` handle both.
+
+#### Updating only the binaries by hand
+
+If you must do it manually, back up first and restore afterwards:
+
+```bash
 systemctl stop zaptec-report.timer
-
-# 3. Rebuild and republish
-cd ZaptecUsageReport
-dotnet publish -c Release -r linux-x64 --self-contained false -o /opt/zaptec-report
-
-# 4. Restart services
-systemctl daemon-reload
+cp /opt/zaptec-report/appsettings.json /opt/zaptec-report/template.xlsx /root/
+# ... copy the new publish output in ...
+cp /root/appsettings.json /root/template.xlsx /opt/zaptec-report/
+chown zaptec:zaptec /opt/zaptec-report/appsettings.json /opt/zaptec-report/template.xlsx
 systemctl start zaptec-report.timer
-
-# 5. Verify
-systemctl status zaptec-report.timer
 ```
 
 ## Troubleshooting
@@ -353,7 +406,11 @@ systemctl start zaptec-report.timer
 - Use environment variables in systemd (preferred)
 - Never commit credentials to git
 - Use app passwords for Gmail/Office365
-- Restrict systemd service file: `chmod 600 /etc/systemd/system/zaptec-report.service`
+- The systemd units hold secrets, so they must stay at `600`. `deploy.sh`
+  installs them that way; if you ever replace one by hand, re-apply it:
+  `chmod 600 /etc/systemd/system/zaptec-report.service`
+- Backups under `/var/backups/zaptec-report/` contain those credentials too —
+  the directory is `700`, keep it that way
 
 ### Network
 - Firewall: Allow only outbound HTTPS (443) and SMTP (587/465)
@@ -479,9 +536,13 @@ The `--web` mode starts a persistent web server that lets you browse, filter, an
 
 ### Enable the Web UI Service
 
+`deploy.sh` does not install or enable this unit — do that once by hand. It does
+stop and restart it around a binary replacement, so updates need no manual step:
+
 ```bash
-# Copy the service file
+# Copy the service file (only if it is not installed yet - see the warning below)
 cp /tmp/ZaptecUsageReport/systemd/zaptec-report-web.service /etc/systemd/system/
+chmod 600 /etc/systemd/system/zaptec-report-web.service
 
 # Reload and enable
 systemctl daemon-reload
@@ -490,6 +551,17 @@ systemctl enable --now zaptec-report-web.service
 # Check status
 systemctl status zaptec-report-web.service
 ```
+
+> **Warning:** If `/etc/systemd/system/zaptec-report-web.service` already exists,
+> that `cp` destroys any `Environment=` credentials in it. Back it up and merge
+> by hand instead:
+>
+> ```bash
+> cp -p /etc/systemd/system/zaptec-report-web.service /root/zaptec-report-web.service.bak
+> grep '^Environment=' /root/zaptec-report-web.service.bak
+> ```
+>
+> Then re-add those lines under `[Service]` in the new unit.
 
 ### Access the UI
 

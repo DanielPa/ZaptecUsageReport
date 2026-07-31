@@ -91,7 +91,7 @@ The application will:
 2. Prompt you to select a date range (current month, last month, or custom month)
 3. Ask you to choose between summary or detailed report
 4. Display a formatted report with:
-   - **Summary Report**: Installation details, per-user aggregated statistics, and totals
+   - **Summary Report**: Per-user aggregated statistics and totals
    - **Detailed Report**: Individual charge sessions with start/end times, duration, energy, user, and charger information
 
 ## Example Output
@@ -119,9 +119,6 @@ Enter your choice (1-2): 1
 
 Fetching summary report from 2025-12-01 to 2025-12-31...
 
-Installation: My EV Charging Station
-Address: Main Street 123, 12345 City
-Time Zone: Europe/Oslo
 Report Period: 2025-12-01 to 2025-12-31
 
 User Charge Sessions:

@@ -94,16 +94,17 @@
                     <th>Benutzer</th>
                     <th>Ladestation</th>
                     <th>Token</th>
+                    <th>Tag ID</th>
                 </tr>
             </thead>
             <tbody id="tbody">
-                <tr><td colspan="7" class="empty">Zeitraum auswählen und auf Laden klicken</td></tr>
+                <tr><td colspan="8" class="empty">Zeitraum auswählen und auf Laden klicken</td></tr>
             </tbody>
             <tfoot id="tfoot" style="display:none">
                 <tr>
                     <td colspan="3">Gesamt</td>
                     <td class="num" id="footEnergy"></td>
-                    <td colspan="3" id="footCount"></td>
+                    <td colspan="4" id="footCount"></td>
                 </tr>
             </tfoot>
         </table>
@@ -160,7 +161,7 @@
         document.getElementById('exportRow').style.display = 'none';
         document.getElementById('tfoot').style.display = 'none';
         document.getElementById('tbody').innerHTML =
-            '<tr><td colspan="7" class="empty">Lade...</td></tr>';
+            '<tr><td colspan="8" class="empty">Lade...</td></tr>';
 
         try {
             const resp = await fetch(`/api/sessions?from=${from}&to=${to}`);
@@ -181,7 +182,7 @@
         const tbody = document.getElementById('tbody');
         if (sessions.length === 0) {
             tbody.innerHTML =
-                '<tr><td colspan="7" class="empty">Keine Ladesitzungen im gewählten Zeitraum</td></tr>';
+                '<tr><td colspan="8" class="empty">Keine Ladesitzungen im gewählten Zeitraum</td></tr>';
             return;
         }
 
@@ -197,6 +198,7 @@
                     <td>${esc(s.userFullName)}</td>
                     <td>${esc(s.chargerName)}</td>
                     <td>${esc(s.tokenName)}</td>
+                    <td>${esc(s.tagId)}</td>
                 </tr>`)
             .join('');
 

@@ -285,7 +285,7 @@ Add email settings to `appsettings.json`:
 
 ### Scheduling
 
-The service runs automatically on the 1st of each month at 8:00 AM using systemd timers.
+The service runs automatically on the last day of each month at 8:00 AM using systemd timers.
 
 To customize the schedule, edit `/etc/systemd/system/zaptec-report.timer`:
 

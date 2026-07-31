@@ -164,6 +164,7 @@ public class PdfExportService
             {
                 columns.RelativeColumn(2f);   // Session ID
                 columns.RelativeColumn(1.5f); // Device ID
+                columns.RelativeColumn(1.5f); // Tag ID
                 columns.RelativeColumn(1.5f); // Start
                 columns.RelativeColumn(1.5f); // End
                 columns.RelativeColumn(0.8f); // Duration
@@ -175,6 +176,7 @@ public class PdfExportService
             {
                 header.Cell().Element(HeaderCellStyle).Text("Sitzungs ID").Bold();
                 header.Cell().Element(HeaderCellStyle).Text("Geräte ID").Bold();
+                header.Cell().Element(HeaderCellStyle).Text("Tag ID").Bold();
                 header.Cell().Element(HeaderCellStyle).Text("Start").Bold();
                 header.Cell().Element(HeaderCellStyle).Text("Ende").Bold();
                 header.Cell().Element(HeaderCellStyle).Text("Dauer").Bold();
@@ -194,6 +196,7 @@ public class PdfExportService
 
                 table.Cell().Element(c => Cell(c, bg)).Text(session.Id);
                 table.Cell().Element(c => Cell(c, bg)).Text(session.DeviceId);
+                table.Cell().Element(c => Cell(c, bg)).Text(session.TagId);
                 table.Cell().Element(c => Cell(c, bg)).Text(session.StartDateTime.ToString("yyyy-MM-dd HH:mm"));
                 table.Cell().Element(c => Cell(c, bg)).Text(session.EndDateTime.ToString("yyyy-MM-dd HH:mm"));
                 table.Cell().Element(c => Cell(c, bg)).Text($"{(int)duration.TotalHours:D2}:{duration.Minutes:D2} h");

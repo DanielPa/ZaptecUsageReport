@@ -17,19 +17,20 @@ The template file should have the following columns in row 1 (headers):
 | E | Duration | Time | Duration in HH:MM format |
 | F | Energy (kWh) | Number | Total energy consumed in kWh |
 | G | Signed Session | Text | Cryptographic signature of the session |
+| H | Tag ID | Text | External/OCPP identifier of the token used to authorize the session |
 
 ### Example Template Setup
 
 1. Create a new Excel file named `template.xlsx`
 2. In row 1, add the headers listed above
 3. **Convert to Excel Table (Recommended)**:
-   - Select the header row and at least one data row (e.g., A1:G2)
+   - Select the header row and at least one data row (e.g., A1:H2)
    - Go to **Insert** → **Table** (or press Ctrl+T / Cmd+T)
    - Make sure "My table has headers" is checked
    - Click OK
    - The table will automatically expand when new rows are added!
 4. Format the columns appropriately:
-   - Columns A, B, G: Text format
+   - Columns A, B, G, H: Text format
    - Columns C & D: Date/Time format (e.g., `yyyy-MM-dd HH:mm:ss`)
    - Column E: Time format (e.g., `HH:MM`)
    - Column F: Number format with 2 decimal places
@@ -47,7 +48,7 @@ You can add any Excel formulas to your template. The application will automatica
 - **Session Count**:
   `=COUNTA(Table1[Session ID])`
 
-- **Cost Calculation** (add a new column H to the table):
+- **Cost Calculation** (add a new column I to the table):
   `=[@[Energy (kWh)]]*0.25` - This formula will auto-fill for all rows
 
 - **Total Row**: You can enable the Table Total Row (Design tab) and it will automatically calculate sums/averages
@@ -59,7 +60,7 @@ You can add any Excel formulas to your template. The application will automatica
 - **Session Count**:
   `=COUNTA(A2:A1000)`
 
-- **Cost Calculation** (in column H):
+- **Cost Calculation** (in column I):
   `=F2*0.25` (then copy down)
 
 **Conditional Formatting**:

@@ -10,6 +10,7 @@ public class ArchivedSessionUser
 public class ArchivedSession
 {
     public string Id { get; set; } = string.Empty;
+    public string? ExternalId { get; set; }
     public string? DeviceId { get; set; }
     public string? DeviceName { get; set; }
     public string ChargerId { get; set; } = string.Empty;

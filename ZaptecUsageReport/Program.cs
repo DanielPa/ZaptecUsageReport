@@ -53,9 +53,9 @@ try
 
     if (isServiceMode)
     {
-        // Service mode: Always generate report for the previous complete month
-        var lastMonth = DateTime.Now.AddMonths(-1);
-        fromDate = new DateTime(lastMonth.Year, lastMonth.Month, 1);
+        // Service mode: Always generate report for the current month (runs on its last day)
+        var today = DateTime.Now;
+        fromDate = new DateTime(today.Year, today.Month, 1);
         toDate = fromDate.AddMonths(1).AddDays(-1);
         Console.WriteLine($"[Service Mode] Generating report for {fromDate:yyyy-MM-dd} to {toDate:yyyy-MM-dd}");
     }

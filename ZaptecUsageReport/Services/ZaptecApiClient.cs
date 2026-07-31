@@ -173,5 +173,35 @@ public class ZaptecApiClient
         UserEmail = s.AuthorizedUser?.Email ?? string.Empty,
         TokenName = s.TokenName ?? string.Empty,
         SignedSession = s.SessionSignature ?? string.Empty,
+        TagId = ExtractTagId(s.ExternalId, s.SessionSignature),
     };
+
+    // The archived sessions API leaves ExternalId empty for RFID sessions; the tag ID is
+    // only carried inside the OCMF payload, as its "ID" field.
+    private static string ExtractTagId(string? externalId, string? sessionSignature)
+    {
+        if (!string.IsNullOrEmpty(externalId))
+        {
+            return externalId;
+        }
+
+        // OCMF format: OCMF|<payload json>|<signature json>
+        var parts = sessionSignature?.Split('|');
+        if (parts is not { Length: >= 2 })
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            using var payload = JsonDocument.Parse(parts[1]);
+            return payload.RootElement.TryGetProperty("ID", out var id)
+                ? id.GetString() ?? string.Empty
+                : string.Empty;
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
+    }
 }

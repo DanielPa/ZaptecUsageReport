@@ -129,31 +129,23 @@ try
 
     if (reportChoice == "1")
     {
-        // Summary report
+        // Summary report: aggregated in code from the same archived sessions the
+        // detailed report uses, so no legacy chargehistory endpoint is involved
         Console.WriteLine($"\nFetching summary report from {fromDate:yyyy-MM-dd} to {toDate:yyyy-MM-dd}...");
-        var report = await apiClient.GetInstallationReportAsync(installationId, fromDate, toDate);
+        var summarySessions = await apiClient.GetChargeHistoryAsync(installationId, fromDate, toDate);
+        var userReports = SummaryReportService.AggregateByUser(summarySessions);
 
-        if (report == null)
-        {
-            Console.WriteLine("No report data received.");
-            return;
-        }
-
-        // Display report
-        Console.WriteLine($"\nInstallation: {report.InstallationName}");
-        Console.WriteLine($"Address: {report.InstallationAddress}, {report.InstallationZipCode} {report.InstallationCity}");
-        Console.WriteLine($"Time Zone: {report.InstallationTimeZone}");
-        Console.WriteLine($"Report Period: {report.FromDate:yyyy-MM-dd} to {report.EndDate:yyyy-MM-dd}");
+        Console.WriteLine($"\nReport Period: {fromDate:yyyy-MM-dd} to {toDate:yyyy-MM-dd}");
         Console.WriteLine($"\nUser Charge Sessions:");
         Console.WriteLine("─────────────────────────────────────────────────────────────────");
 
-        if (report.TotalUserChargerReportModel.Count == 0)
+        if (userReports.Count == 0)
         {
             Console.WriteLine("No charge sessions found in this period.");
         }
         else
         {
-            foreach (var userReport in report.TotalUserChargerReportModel)
+            foreach (var userReport in userReports)
             {
                 Console.WriteLine($"\nUser: {userReport.UserDetails?.FullName ?? "Unknown"} ({userReport.UserDetails?.Email ?? "N/A"})");
                 Console.WriteLine($"  Sessions: {userReport.TotalChargeSessionCount}");
@@ -162,9 +154,9 @@ try
             }
 
             // Summary
-            var totalSessions = report.TotalUserChargerReportModel.Sum(u => u.TotalChargeSessionCount);
-            var totalEnergy = report.TotalUserChargerReportModel.Sum(u => u.TotalChargeSessionEnergy);
-            var totalDuration = report.TotalUserChargerReportModel.Sum(u => u.TotalChargeSessionDuration);
+            var totalSessions = userReports.Sum(u => u.TotalChargeSessionCount);
+            var totalEnergy = userReports.Sum(u => u.TotalChargeSessionEnergy);
+            var totalDuration = userReports.Sum(u => u.TotalChargeSessionDuration);
 
             Console.WriteLine("\n─────────────────────────────────────────────────────────────────");
             Console.WriteLine($"Total Sessions: {totalSessions}");

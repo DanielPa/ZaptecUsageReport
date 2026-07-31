@@ -52,47 +52,6 @@ public class ZaptecApiClient
         return true;
     }
 
-    public async Task<InstallationReport?> GetInstallationReportAsync(string installationId, DateTime fromDate, DateTime toDate)
-    {
-        if (string.IsNullOrEmpty(_accessToken) || DateTime.UtcNow >= _tokenExpiry)
-        {
-            throw new Exception("Not authenticated or token expired. Please authenticate first.");
-        }
-
-        var request = new RestRequest("/api/chargehistory/installationreport", Method.Post);
-        request.AddHeader("accept", "application/json");
-        request.AddHeader("Authorization", $"Bearer {_accessToken}");
-
-        // Format dates as ISO 8601 without timezone suffix (like Python's isoformat())
-        var fromDateStr = $"{fromDate.Year:D4}-{fromDate.Month:D2}-{fromDate.Day:D2}T00:00:00";
-        var toDateStr = $"{toDate.Year:D4}-{toDate.Month:D2}-{toDate.Day:D2}T23:59:59";
-
-        var requestBody = new
-        {
-            fromDate = fromDateStr,
-            endDate = toDateStr,
-            installationId = installationId,
-            groupBy = 2,
-            reportFormat = 1
-        };
-
-        request.AddJsonBody(requestBody);
-
-        var response = await _client.ExecuteAsync(request);
-
-        if (!response.IsSuccessful || response.Content == null)
-        {
-            throw new Exception($"Failed to get installation report: {response.ErrorMessage ?? response.StatusCode.ToString()}");
-        }
-
-        var report = JsonSerializer.Deserialize<InstallationReport>(response.Content, new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        });
-
-        return report;
-    }
-
     public async Task<List<ChargeSession>> GetChargeHistoryAsync(string? installationId = null, DateTime? fromDate = null, DateTime? toDate = null, int pageSize = 200)
     {
         if (string.IsNullOrEmpty(_accessToken) || DateTime.UtcNow >= _tokenExpiry)

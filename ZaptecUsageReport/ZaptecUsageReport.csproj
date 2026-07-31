@@ -8,6 +8,27 @@
         <UserSecretsId>zaptec-usage-report-f8a3b2c1-4d5e-6f7g-8h9i-0j1k2l3m4n5o</UserSecretsId>
     </PropertyGroup>
 
+    <!-- Stamp the git commit into the assembly so generated reports can name the
+         source they were built from. Falls back to "unknown" outside a checkout. -->
+    <Target Name="StampGitCommit" BeforeTargets="GetAssemblyAttributes">
+      <Exec Command="git describe --always --dirty --abbrev=7"
+            ConsoleToMSBuild="true"
+            IgnoreExitCode="true"
+            ContinueOnError="true"
+            StandardOutputImportance="low">
+        <Output TaskParameter="ConsoleOutput" PropertyName="GitShortHash" />
+      </Exec>
+      <PropertyGroup>
+        <GitShortHash Condition="'$(GitShortHash)' == ''">unknown</GitShortHash>
+      </PropertyGroup>
+      <ItemGroup>
+        <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+          <_Parameter1>GitCommit</_Parameter1>
+          <_Parameter2>$(GitShortHash)</_Parameter2>
+        </AssemblyAttribute>
+      </ItemGroup>
+    </Target>
+
     <ItemGroup>
       <PackageReference Include="ClosedXML" Version="0.104.2" />
       <PackageReference Include="MailKit" Version="4.14.1" />

@@ -97,7 +97,8 @@ public class ExcelExportService
             worksheet.Cell(currentRow, startColumn + 4).Value = $"{(int)duration.TotalHours:D2}:{duration.Minutes:D2}";
             worksheet.Cell(currentRow, startColumn + 5).Value = session.Energy;
             worksheet.Cell(currentRow, startColumn + 6).Value = session.SignedSession;
-            worksheet.Cell(currentRow, startColumn + 7).Value = session.TagId;
+            // Column 7 is the template's "Kosten" column and carries a formula - do not overwrite it
+            worksheet.Cell(currentRow, startColumn + 8).Value = session.TagId;
 
             currentRow++;
             isFirstRow = false;
